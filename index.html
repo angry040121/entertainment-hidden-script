@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>你的人生隐藏剧本</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#f7f3ec; --paper:#fdfbf7; --card:#ffffff;
+  --ink:#332d26; --soft:#6b6156; --faint:#a89b8c;
+  --clay:#c98a6a; --clay-deep:#a0614a; --clay-soft:#f6e7dd;
+  --olive:#9aa46a; --olive-soft:#eef0dd;
+  --line:#ecdfd2; --radius:24px; --shadow:0 12px 34px rgba(130,95,60,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1100px 680px at 85% -10%, rgba(154,164,106,.16), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(201,138,106,.16), transparent 55%),
+    var(--bg);
+  color:var(--ink); min-height:100vh; line-height:1.6;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px;}
+.view{display:none;animation:fadeIn .45s ease both;}
+.view.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+#home{min-height:100vh;padding:40px 0;}
+#home.active{display:flex;flex-direction:column;justify-content:center;}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:42px 30px 34px;position:relative;overflow:hidden;}
+.hero .blob{position:absolute;width:180px;height:180px;border-radius:50%;filter:blur(10px);opacity:.5;}
+.hero .blob.b1{background:var(--clay-soft);top:-60px;right:-50px;}
+.hero .blob.b2{background:var(--olive-soft);bottom:-70px;left:-60px;}
+.hero .inner{position:relative;}
+.hero .kicker{letter-spacing:.3em;font-size:12px;color:var(--olive);margin-bottom:18px;}
+.hero h1{font-weight:900;font-size:30px;line-height:1.4;margin-bottom:16px;}
+.hero h1 .hl{color:var(--clay-deep);}
+.hero p.desc{color:var(--soft);font-size:15px;margin-bottom:26px;}
+.tag-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px;}
+.tag{font-size:13px;color:var(--clay-deep);background:var(--clay-soft);border-radius:999px;padding:6px 14px;}
+.meta-row{display:flex;gap:18px;padding:16px 0 26px;border-top:1px dashed var(--line);}
+.meta-row .m{flex:1;text-align:center;}
+.meta-row .m b{display:block;font-size:22px;color:var(--clay-deep);}
+.meta-row .m span{font-size:12px;color:var(--faint);}
+.btn{display:block;width:100%;border:none;cursor:pointer;font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.14em;color:#fff;background:linear-gradient(135deg,var(--clay),var(--clay-deep));padding:17px 20px;border-radius:18px;box-shadow:0 12px 24px rgba(160,97,74,.3);transition:transform .18s ease,box-shadow .18s ease;}
+.btn:active{transform:translateY(2px);}
+.btn.ghost{background:transparent;color:var(--clay-deep);border:1.5px solid var(--clay);box-shadow:none;margin-top:14px;}
+.disclaimer{margin-top:22px;text-align:center;font-size:12px;color:var(--faint);}
+
+#quiz{padding:28px 0 40px;}
+.quiz-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.quiz-head .step{font-size:14px;color:var(--soft);white-space:nowrap;font-weight:500;}
+.progress{flex:1;height:9px;background:#f0e6da;border-radius:999px;overflow:hidden;}
+.progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--olive),var(--clay));transition:width .4s ease;}
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 24px 24px;margin-top:10px;}
+.q-index{font-size:12px;letter-spacing:.25em;color:var(--olive);margin-bottom:12px;}
+.q-title{font-size:21px;font-weight:700;line-height:1.55;margin-bottom:24px;}
+.opts{display:flex;flex-direction:column;gap:14px;}
+.opt{display:flex;gap:14px;align-items:flex-start;cursor:pointer;border:1.5px solid var(--line);border-radius:18px;padding:16px;background:var(--paper);transition:all .18s ease;}
+.opt:hover{border-color:var(--clay);}
+.opt .badge{flex:0 0 30px;height:30px;border-radius:10px;background:#f3e9de;color:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+.opt .txt{font-size:15.5px;color:var(--ink);}
+.opt.selected{border-color:var(--clay);background:var(--clay-soft);}
+.opt.selected .badge{background:var(--clay);color:#fff;}
+.quiz-foot{display:flex;gap:12px;margin-top:22px;}
+.quiz-foot .btn{flex:1;}
+.btn-back{flex:0 0 48px;border:1.5px solid var(--line);background:var(--card);border-radius:18px;color:var(--soft);font-size:18px;cursor:pointer;}
+.q-card.enter{animation:qIn .38s ease both;}
+@keyframes qIn{from{opacity:0;transform:translateX(26px);}to{opacity:1;transform:translateX(0);}}
+
+#result{padding:30px 0 50px;}
+.result-card{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;}
+.result-banner{padding:40px 26px 30px;text-align:center;color:#fff;}
+.result-banner .r-kicker{letter-spacing:.28em;font-size:12px;opacity:.9;margin-bottom:14px;}
+.result-banner .r-avatar{width:84px;height:84px;margin:0 auto 16px;border-radius:28px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;}
+.result-banner .r-name{font-size:28px;font-weight:900;letter-spacing:.06em;}
+.result-banner .r-cat{margin-top:8px;font-size:14px;opacity:.92;}
+.r-quote{margin:0 26px;padding:22px 20px;background:var(--olive-soft);border-left:3px solid var(--olive);border-radius:0 16px 16px 0;font-size:17px;font-weight:500;color:var(--ink);margin-top:24px;}
+.r-body{padding:26px 26px 10px;}
+.r-block{margin-bottom:24px;}
+.r-block h3{font-size:16px;color:var(--clay-deep);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.r-block h3::before{content:"";width:8px;height:8px;background:var(--olive);border-radius:3px;transform:rotate(45deg);}
+.r-block p{font-size:15px;color:var(--soft);}
+.trait-list{display:flex;flex-wrap:wrap;gap:10px;}
+.trait-list span{background:var(--clay-soft);color:var(--clay-deep);border-radius:999px;padding:7px 14px;font-size:13.5px;}
+.egg{background:var(--paper);border:1px dashed var(--olive);border-radius:16px;padding:16px 18px;font-size:14px;color:var(--olive);}
+.bars{display:flex;flex-direction:column;gap:12px;}
+.bar-row{display:flex;align-items:center;gap:12px;}
+.bar-row .bl{flex:0 0 70px;font-size:13px;color:var(--soft);}
+.bar-row .bt{flex:1;height:9px;background:#eee5d9;border-radius:999px;overflow:hidden;}
+.bar-row .bt i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--olive),var(--clay));}
+.bar-row .bv{flex:0 0 30px;text-align:right;font-size:12px;color:var(--faint);}
+.r-note{font-size:12px;color:var(--faint);margin-top:8px;}
+.result-actions{padding:0 26px 30px;}
+.share-tip{text-align:center;font-size:12px;color:var(--faint);margin:18px 0 0;}
+
+@media (max-width:480px){
+  .hero{padding:32px 22px 26px;}
+  .hero h1{font-size:25px;}
+  .q-card{padding:24px 18px 18px;}
+  .q-title{font-size:19px;}
+  .result-banner .r-name{font-size:24px;}
+  .r-body{padding:22px 20px 8px;}
+  .result-actions{padding:0 20px 26px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="home" class="view active">
+    <div class="hero">
+      <div class="blob b1"></div><div class="blob b2"></div>
+      <div class="inner">
+        <div class="kicker">人 生 剧 情 倾 向 测 算</div>
+        <h1>测一测<br>你的<span class="hl">隐藏人生剧本</span></h1>
+        <p class="desc">从日常选择、精力分配、压力反应、社交偏好和对变化的态度切入，看看你骨子里更像哪一种人生走向。</p>
+        <div class="tag-row">
+          <span class="tag">安稳居家</span><span class="tag">闯荡冒险</span><span class="tag">自由漂泊</span>
+          <span class="tag">稳步进阶</span><span class="tag">社交事业</span><span class="tag">隐居松弛</span><span class="tag">浪漫理想</span>
+        </div>
+        <div class="meta-row">
+          <div class="m"><b>40</b><span>道情境选择题</span></div>
+          <div class="m"><b>7</b><span>类人生剧本</span></div>
+          <div class="m"><b>3</b><span>分钟左右</span></div>
+        </div>
+        <button type="button" class="btn" onclick="startQuiz()">开 始 测 试</button>
+        <p class="disclaimer">本测试仅供趣味自我参考，不构成人生规划、职业选择或心理诊断建议。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz" class="view">
+    <div class="quiz-head">
+      <span class="step" id="stepText">1 / 40</span>
+      <div class="progress"><i id="barFill"></i></div>
+    </div>
+    <div class="q-card" id="qCard">
+      <div class="q-index" id="qIndex">第 1 题</div>
+      <div class="q-title" id="qTitle"></div>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="quiz-foot">
+      <button type="button" class="btn-back" id="btnBack" onclick="prevQ()">←</button>
+      <button type="button" class="btn" id="btnNext" onclick="nextQ()">下一题</button>
+    </div>
+  </section>
+
+  <section id="result" class="view">
+    <div class="result-card" id="resultCard"></div>
+    <div class="result-actions">
+      <button type="button" class="btn ghost" onclick="restart()">再 测 一 次</button>
+      <p class="share-tip">截图保存本页，看看你的隐藏人生剧本。</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const DIMS = {
+  settle:  {label:"安稳居家"},
+  adventure:{label:"闯荡冒险"},
+  wander:  {label:"自由漂泊"},
+  step:    {label:"稳步进阶"},
+  social:  {label:"社交事业"},
+  retreat: {label:"隐居松弛"},
+  dream:   {label:"浪漫理想"}
+};
+
+const QUESTIONS = [
+  {q:"休假时，你最想怎么过？", options:[
+    {t:"宅在熟悉的小窝、收拾做饭", d:"settle"},
+    {t:"来一场说走就走的远行", d:"adventure"},
+    {t:"漫无目的地四处逛逛", d:"wander"},
+    {t:"趁机补进度、推进手头目标", d:"step"}
+  ]},
+  {q:"面对一份全新的机会，你的第一反应？", options:[
+    {t:"先观望、评估风险稳不稳", d:"settle"},
+    {t:"跃跃欲试、想抓住挑战", d:"adventure"},
+    {t:"看能不能随自己心意安排", d:"wander"},
+    {t:"盘算它能不能让我往上走", d:"step"}
+  ]},
+  {q:"你更向往哪种生活环境？", options:[
+    {t:"热闹人多、认识各种朋友", d:"social"},
+    {t:"安静独处、没人打扰的空间", d:"retreat"},
+    {t:"有美感和想象空间的诗意住处", d:"dream"},
+    {t:"邻里熟络、烟火气足的社区", d:"settle"}
+  ]},
+  {q:"压力大的时候，你通常靠什么缓过来？", options:[
+    {t:"出去闯一闯、换个环境透气", d:"adventure"},
+    {t:"抛开计划、随性放空一阵", d:"wander"},
+    {t:"拆解任务、一步步把事理顺", d:"step"},
+    {t:"找人倾诉、在互动中回血", d:"social"}
+  ]},
+  {q:"你对搬家或换城市的态度？", options:[
+    {t:"一个人躲清净、慢慢自愈", d:"retreat"},
+    {t:"沉浸爱好、靠想象给自己充电", d:"dream"},
+    {t:"尽量不动、现有的日子最安心", d:"settle"},
+    {t:"愿意搬去有发展机会的地方", d:"step"}
+  ]},
+  {q:"周末没人安排，你会？", options:[
+    {t:"认识新朋友、参加聚会活动", d:"social"},
+    {t:"找个安静角落看书发呆", d:"retreat"},
+    {t:"构思点浪漫或文艺的小计划", d:"dream"},
+    {t:"在家把生活起居安顿舒服", d:"settle"}
+  ]},
+  {q:"你做长期规划时更看重？", options:[
+    {t:"能不能带来新鲜刺激的体验", d:"adventure"},
+    {t:"保留随时改变方向的自由", d:"wander"},
+    {t:"职位和能力能不能持续提升", d:"step"},
+    {t:"人脉和影响力能不能打开局面", d:"social"}
+  ]},
+  {q:"一群人聚会散场后，你的感受是？", options:[
+    {t:"回到独处、身心才算放松", d:"retreat"},
+    {t:"被氛围感染、心里充满期待", d:"dream"},
+    {t:"熟悉的家常安排让人踏实", d:"settle"},
+    {t:"还想再去下一个新鲜地方", d:"adventure"}
+  ]},
+  {q:"遇到突发变化，你倾向？", options:[
+    {t:"随性应变、走哪算哪", d:"wander"},
+    {t:"制定新步骤、按节奏推进", d:"step"},
+    {t:"联系相关人、一起商量着办", d:"social"},
+    {t:"退一步、先理清自己再回应", d:"retreat"}
+  ]},
+  {q:"你理想中的日常一天更接近？", options:[
+    {t:"照着心里的美好向往慢慢过", d:"dream"},
+    {t:"早睡早起、居家烟火日子", d:"settle"},
+    {t:"充满未知、天天有新见闻", d:"adventure"},
+    {t:"不被计划绑住、自在松弛", d:"wander"}
+  ]},
+  {q:"在花钱和攒钱上，你偏向？", options:[
+    {t:"按目标储蓄、稳步积累", d:"step"},
+    {t:"为社交和人情投资不吝啬", d:"social"},
+    {t:"够清静舒适就好、不追物质", d:"retreat"},
+    {t:"愿意为情怀和爱好花钱", d:"dream"}
+  ]},
+  {q:"别人眼里，你更像什么气质？", options:[
+    {t:"安稳靠谱、让人放心", d:"settle"},
+    {t:"胆子大、敢折腾新事", d:"adventure"},
+    {t:"随性洒脱、不被约束", d:"wander"},
+    {t:"上进要强、有明确方向", d:"step"}
+  ]},
+  {q:"空闲下来你更想投入什么？", options:[
+    {t:"拓展圈子、经营人际关系", d:"social"},
+    {t:"独处休养、恢复精力", d:"retreat"},
+    {t:"追随热爱、做有想象的事", d:"dream"},
+    {t:"打理好自己的小生活", d:"settle"}
+  ]},
+  {q:"面对挑战，你的心态是？", options:[
+    {t:"迎难而上、把它当冒险", d:"adventure"},
+    {t:"边玩边做、不想逼太紧", d:"wander"},
+    {t:"咬牙坚持、把它当成台阶", d:"step"},
+    {t:"借机会结识更多同路人", d:"social"}
+  ]},
+  {q:"你向往的住处更接近？", options:[
+    {t:"安静避世、贴近自然的地方", d:"retreat"},
+    {t:"充满浪漫氛围和情调的房间", d:"dream"},
+    {t:"配套齐全、生活便利的家", d:"settle"},
+    {t:"靠近城市机会与资源的地段", d:"step"}
+  ]},
+  {q:"你怎么看待“安稳”这件事？", options:[
+    {t:"安稳是底气、值得主动经营", d:"settle"},
+    {t:"太安稳反而闷、想出去闯", d:"adventure"},
+    {t:"安稳不等于被钉死、留有余地", d:"wander"},
+    {t:"安稳是阶段性成果、还会再往上", d:"step"}
+  ]},
+  {q:"疲惫回到家，你最想？", options:[
+    {t:"约朋友出来聊聊、缓一缓", d:"social"},
+    {t:"关掉消息、安静待着回血", d:"retreat"},
+    {t:"看点美好的东西治愈心情", d:"dream"},
+    {t:"洗个热水澡、踏实睡一觉", d:"settle"}
+  ]},
+  {q:"你更容易被哪种故事打动？", options:[
+    {t:"主角去远方开拓新局面", d:"adventure"},
+    {t:"主角漂泊半生、随心而活", d:"wander"},
+    {t:"主角一路努力逆袭向上", d:"step"},
+    {t:"主角在人群里成为焦点", d:"social"}
+  ]},
+  {q:"选择方向时，你最先考虑？", options:[
+    {t:"能不能安心自在、少些内耗", d:"retreat"},
+    {t:"是不是符合心里的理想", d:"dream"},
+    {t:"家庭和现有生活是否受影响", d:"settle"},
+    {t:"够不够新鲜、有没有挑战", d:"adventure"}
+  ]},
+  {q:"你的社交状态更像？", options:[
+    {t:"来者不拒、朋友遍天下", d:"social"},
+    {t:"圈子很小、只留相处舒服的人", d:"retreat"},
+    {t:"随缘认识、不爱刻意维护", d:"wander"},
+    {t:"以工作目标为中心拓展人脉", d:"step"}
+  ]},
+  {q:"一段空闲时间，你会安排？", options:[
+    {t:"延续爱好、让生活有美感", d:"dream"},
+    {t:"把家里和日常收拾妥当", d:"settle"},
+    {t:"去没去过的地方探路", d:"adventure"},
+    {t:"学一项新技能、提升自己", d:"step"}
+  ]},
+  {q:"你对节奏快慢的偏好？", options:[
+    {t:"节奏自己定、不想被催", d:"wander"},
+    {t:"按计划稳步推进、不打乱仗", d:"step"},
+    {t:"热闹紧凑、多线并行也不慌", d:"social"},
+    {t:"慢悠悠的节奏、舒服就好", d:"retreat"}
+  ]},
+  {q:"遇到不擅长的事，你？", options:[
+    {t:"当成探险、边做边摸索", d:"adventure"},
+    {t:"不太勉强、挑自己喜欢的做", d:"wander"},
+    {t:"啃下来、当作能力升级", d:"step"},
+    {t:"找擅长的人一起合作完成", d:"social"}
+  ]},
+  {q:"你理想的生活底气主要来自？", options:[
+    {t:"内心平静、不被外界裹挟", d:"retreat"},
+    {t:"心中有热爱、有奔头", d:"dream"},
+    {t:"现成的安定生活和积蓄", d:"settle"},
+    {t:"阅历丰富、敢应对未知", d:"adventure"}
+  ]},
+  {q:"你更喜欢的出行方式？", options:[
+    {t:"随心所欲、路线临时改", d:"wander"},
+    {t:"有目标地走访、积累履历", d:"step"},
+    {t:"结伴同行、一路认识伙伴", d:"social"},
+    {t:"找一处清净地静养放松", d:"retreat"}
+  ]},
+  {q:"面对他人的期待，你？", options:[
+    {t:"守住自己节奏、不被绑架", d:"dream"},
+    {t:"优先照顾好家庭和近况", d:"settle"},
+    {t:"把期待当挑战、想证明自己", d:"adventure"},
+    {t:"随和处之、不想被谁定义", d:"wander"}
+  ]},
+  {q:"你心里最放不下的是？", options:[
+    {t:"事业目标还没实现", d:"step"},
+    {t:"和重要的人断了联系", d:"social"},
+    {t:"内心亏欠自己的清净", d:"retreat"},
+    {t:"没来得及实现的念想", d:"dream"}
+  ]},
+  {q:"你在人群里的状态是？", options:[
+    {t:"低调安静、尽量不显眼", d:"retreat"},
+    {t:"跟着感觉走、怎么舒服怎么来", d:"wander"},
+    {t:"从容应对、维系各种关系", d:"social"},
+    {t:"踏实做事、不抢风头", d:"settle"}
+  ]},
+  {q:"哪一种结果最让你有满足感？", options:[
+    {t:"突破新领域、冒险成功", d:"adventure"},
+    {t:"自由自在、活成自己想要的样子", d:"wander"},
+    {t:"地位和能力一步步提高", d:"step"},
+    {t:"被很多人认可和喜欢", d:"social"}
+  ]},
+  {q:"你对“独处”的态度？", options:[
+    {t:"独处是充电、非常需要", d:"retreat"},
+    {t:"独处时适合琢磨理想和创作", d:"dream"},
+    {t:"独处也要有个温馨的窝", d:"settle"},
+    {t:"独处只是路过、更想去外面", d:"adventure"}
+  ]},
+  {q:"面对现实与理想的差距，你？", options:[
+    {t:"接受现状、先把日子过稳", d:"settle"},
+    {t:"用冒险经历填补现实落差", d:"adventure"},
+    {t:"摆脱条条框框、随心选择", d:"wander"},
+    {t:"努力追赶、一步步缩小差距", d:"step"}
+  ]},
+  {q:"你的生活里最不能少的是？", options:[
+    {t:"可以信赖的朋友和圈子", d:"social"},
+    {t:"能让自己松下来的空间", d:"retreat"},
+    {t:"支撑自己的美好憧憬", d:"dream"},
+    {t:"踏实可感的日常保障", d:"settle"}
+  ]},
+  {q:"你倾向的做事方式是？", options:[
+    {t:"先调研规划、再稳步落地", d:"step"},
+    {t:"先联络人、借力一起做成", d:"social"},
+    {t:"顺其自然、不刻意强求", d:"retreat"},
+    {t:"跟着灵感和情怀推进", d:"dream"}
+  ]},
+  {q:"你向往被别人怎样记住？", options:[
+    {t:"可靠顾家、把日子过得好", d:"settle"},
+    {t:"敢闯敢拼、活得波澜壮阔", d:"adventure"},
+    {t:"自由洒脱、不为世俗所困", d:"wander"},
+    {t:"努力上进、有所成就", d:"step"}
+  ]},
+  {q:"换个新环境，你通常？", options:[
+    {t:"如鱼得水、主动结交新人", d:"social"},
+    {t:"先独处一阵、慢慢适应", d:"retreat"},
+    {t:"很快发现这里的浪漫之处", d:"dream"},
+    {t:"迅速融入、把生活安排妥帖", d:"settle"}
+  ]},
+  {q:"你对未来三五年的想象？", options:[
+    {t:"走更多地方、长更多见识", d:"adventure"},
+    {t:"不设固定路线、随遇而安", d:"wander"},
+    {t:"职位和能力都上一个台阶", d:"step"},
+    {t:"圈子更广、被更多人看见", d:"social"}
+  ]},
+  {q:"你最容易因为什么动心？", options:[
+    {t:"安静松弛、不争不抢的氛围", d:"retreat"},
+    {t:"有美感、有故事感的细节", d:"dream"},
+    {t:"温馨熟悉、让人安心的场景", d:"settle"},
+    {t:"新鲜刺激、没见过的事物", d:"adventure"}
+  ]},
+  {q:"你处理日常琐事的风格？", options:[
+    {t:"懒得细算、随性应付", d:"wander"},
+    {t:"列清单、按优先级逐项完成", d:"step"},
+    {t:"能托人代办就协作处理", d:"social"},
+    {t:"亲自打理、把家收拾舒服", d:"settle"}
+  ]},
+  {q:"骨子里，你更相信什么？", options:[
+    {t:"内心平和才是真正富有", d:"retreat"},
+    {t:"心中有光、生活就有诗意", d:"dream"},
+    {t:"稳扎稳打才能长久立足", d:"settle"},
+    {t:"敢走出去才有更多可能", d:"adventure"}
+  ]},
+  {q:"如果人生是一部剧，你希望它？", options:[
+    {t:"主线清晰、一路升级成长", d:"step"},
+    {t:"群像热闹、处处有人情味", d:"social"},
+    {t:"归隐田园、淡然松弛收尾", d:"retreat"},
+    {t:"浪漫抒情、充满想象与共鸣", d:"dream"}
+  ]}
+];
+
+const PERSONAS = {
+  settle:{
+    name:"安稳居家型", title:"烟火长住者", avatar:"安",
+    traits:["踏实顾家","重视稳定","生活感强","知足常乐"],
+    reason:"你的人生剧本里，核心是把日子过稳过暖。你看重熟悉感、安全感和日常烟火，愿意花心思打理自己的小生活，在安稳里获得踏实的幸福感。",
+    scenes:["需要长期稳定的生活节奏","居家烟火气充足的环境","重视家庭与近况的关系","慢慢来、不折腾的相处方式"],
+    careers:["生活经营类方向","后勤保障类岗位","熟悉稳定的长期角色"],
+    hidden:"你的隐藏优势是「经营与定力」——你能把普通日常打理得有温度，这种稳得住、过得细的能力，是很多人羡慕的生活底气。",
+    egg:"彩蛋：一顿家常饭，比一场热闹派对更能治愈你。",
+    quote:"“把小日子过踏实，就是我最大的野心。”",
+    banner:"linear-gradient(160deg,#c9a46a,#8a6a42)"
+  },
+  adventure:{
+    name:"闯荡冒险型", title:"远方开拓人", avatar:"闯",
+    traits:["敢闯敢试","热爱新鲜","抗压强","精力旺盛"],
+    reason:"你的人生剧本属于远方和未知。你不怕挑战，喜欢探索新领域、新地方，把人生当成一场不断开拓的冒险，新鲜刺激和突破成就是你最大的动力。",
+    scenes:["需要突破和尝试的新领域","节奏快、变化多的环境","愿意共同探索的同行者","开放包容的生活方式"],
+    careers:["开拓拓展类方向","探索体验类岗位","敢承担风险的先锋角色"],
+    hidden:"你的隐藏优势是「勇气与行动力」——你敢迈出别人犹豫的那一步，这种敢闯劲儿会带你走到更多别人到不了的地方。",
+    egg:"彩蛋：安逸日子待久了，你心里就发痒想出发。",
+    quote:"“人生那么大，总得先去看看再说。”",
+    banner:"linear-gradient(160deg,#d98a5f,#a85a38)"
+  },
+  wander:{
+    name:"自由漂泊型", title:"随性漫游者", avatar:"游",
+    traits:["随性洒脱","重视自由","不被定义","松弛自在"],
+    reason:"你的人生剧本拒绝被固定路线绑住。你向往自在、随感觉而活，不愿意为稳定牺牲自由，更愿意保留随时改变方向的权利，过一种松弛不勉强的生活。",
+    scenes:["保留自主空间的生活方式","节奏可变、不被计划框死的环境","尊重你选择的关系","随性随缘的社交状态"],
+    careers:["自主创作品类方向","灵活自由型岗位","不被规则束缚的角色"],
+    hidden:"你的隐藏优势是「灵活与松弛」——你不钻牛角尖，能随环境调整自己，这种不被定义的洒脱让你始终活得舒展。",
+    egg:"彩蛋：计划写得越满，你越想偷偷改道。",
+    quote:"“走哪算哪，也是一种认真活法。”",
+    banner:"linear-gradient(160deg,#7fa8a0,#4f7d76)"
+  },
+  step:{
+    name:"稳步进阶型", title:"向上攀登者", avatar:"进",
+    traits:["上进要强","目标明确","持续积累","踏实努力"],
+    reason:"你的人生剧本是一条清晰向上的主线。你有目标感，愿意长期坚持、一步步积累，把挑战当成台阶，在能力和地位的持续提升中获得成就感。",
+    scenes:["有明确成长路径的环境","能积累履历和能力的平台","愿意并肩努力的同行者","按阶段推进的生活节奏"],
+    careers:["职业发展类方向","专业成长型岗位","目标导向的长期角色"],
+    hidden:"你的隐藏优势是「韧性与规划力」——你能耐住性子爬坡，把大目标拆成小步骤，这种持续向上的劲头，会慢慢拉开差距。",
+    egg:"彩蛋：闲下来没进步，你反而会焦虑。",
+    quote:"“一步一步走，慢一点也能到高处。”",
+    banner:"linear-gradient(160deg,#6f8aa8,#46617e)"
+  },
+  social:{
+    name:"社交事业型", title:"舞台发光者", avatar:"聚",
+    traits:["热情外向","善于经营","人脉广","感染力强"],
+    reason:"你的人生剧本离不开人和舞台。你擅长结识伙伴、经营关系，在热闹的互动和被认可中获得能量，人脉、影响力和集体成就是你人生的重要抓手。",
+    scenes:["需要对外沟通的场景","人脉资源丰富的圈子","群体协作的团队环境","被看见、被认可的平台"],
+    careers:["商务社交类方向","公关外联型岗位","连接资源的角色"],
+    hidden:"你的隐藏优势是「连接与感染力」——你能自然地把人聚到一起，这种社交天赋会帮你打开很多局面。",
+    egg:"彩蛋：独处久了，你就想约人出来聚聚。",
+    quote:"“一个人走得快，一群人走得远。”",
+    banner:"linear-gradient(160deg,#c98fb0,#8a6286)"
+  },
+  retreat:{
+    name:"隐居松弛型", title:"山林闲者", avatar:"闲",
+    traits:["安静内敛","重视内心","淡泊物欲","自在休养"],
+    reason:"你的人生剧本偏向避世与松弛。你需要属于自己的清净空间，不喜欢被外界节奏裹挟，内心的平静和自足比物质与热闹更重要，倾向过一种低内耗的生活。",
+    scenes:["安静少打扰的居住环境","节奏舒缓、可独处的日常","不勉强自己应酬的关系","贴近自然的生活方式"],
+    careers:["独立专注类方向","静养创作型岗位","安静自持的长期角色"],
+    hidden:"你的隐藏优势是「自处与定力」——你能在独处中恢复精力，不依赖外界认可，这种内心安定让你不容易被消耗。",
+    egg:"彩蛋：消息免打扰，是你最舒服的状态。",
+    quote:"“热闹是别人的，清净是自己的。”",
+    banner:"linear-gradient(160deg,#9aa46a,#66703f)"
+  },
+  dream:{
+    name:"浪漫理想型", title:"星光逐梦者", avatar:"梦",
+    traits:["浪漫细腻","心怀理想","富有想象","审美在线"],
+    reason:"你的人生剧本由热爱和想象驱动。你心里有美好的念想，容易被美感、情怀和故事打动，愿意为理想的生活状态和热爱的事投入，追求有诗意、有共鸣的人生。",
+    scenes:["能发挥爱好与审美环境","有想象空间的创作场景","懂得你理想的同行者","注重仪式感的生活氛围"],
+    careers:["内容审美类方向","人文创意型岗位","追随热爱的理想角色"],
+    hidden:"你的隐藏优势是「感受力与想象力」——你对美好很敏感，也愿意为情怀坚持，这种对理想的热情会让你的人生很有质感。",
+    egg:"彩蛋：一句有画面感的话，就能让你记很久。",
+    quote:"“心里有光，日子才谈得上浪漫。”",
+    banner:"linear-gradient(160deg,#9a8fc9,#6f63a0)"
+  }
+};
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+const $ = id => document.getElementById(id);
+
+function showView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $(name).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function startQuiz(){ current=0; answers=new Array(QUESTIONS.length).fill(null); showView("quiz"); renderQ(false); }
+function renderQ(animate=true){
+  const q=QUESTIONS[current];
+  $("stepText").textContent=(current+1)+" / "+QUESTIONS.length;
+  $("barFill").style.width=(current/QUESTIONS.length*100)+"%";
+  $("qIndex").textContent="第 "+(current+1)+" 题";
+  $("qTitle").textContent=q.q;
+  const box=$("opts"); box.innerHTML="";
+  const letters=["A","B","C","D"];
+  q.options.forEach((op,i)=>{
+    const div=document.createElement("div");
+    div.className="opt"+(answers[current]===i?" selected":"");
+    div.innerHTML=`<div class="badge">${letters[i]}</div><div class="txt">${op.t}</div>`;
+    div.onclick=()=>selectOption(i);
+    box.appendChild(div);
+  });
+  $("btnNext").textContent=current===QUESTIONS.length-1?"查看结果":"下一题";
+  $("btnBack").style.visibility=current===0?"hidden":"visible";
+  if(animate){const card=$("qCard");card.classList.remove("enter");void card.offsetWidth;card.classList.add("enter");}
+}
+function selectOption(i){ answers[current]=i; [...$("opts").children].forEach((el,idx)=>el.classList.toggle("selected",idx===i)); }
+function nextQ(){
+  if(answers[current]===null){ $("qCard").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300}); return; }
+  if(current<QUESTIONS.length-1){current++;renderQ();}else{finish();}
+}
+function prevQ(){ if(current>0){current--;renderQ();} }
+
+function calcScores(){
+  const scores={}; Object.keys(DIMS).forEach(k=>scores[k]=0);
+  answers.forEach((ans,qi)=>{ if(ans===null)return; scores[QUESTIONS[qi].options[ans].d]+=3; });
+  return scores;
+}
+function pickPersona(scores){ const order=Object.keys(PERSONAS);let best=order[0]; order.forEach(k=>{if(scores[k]>scores[best])best=k;}); return best; }
+function finish(){ const scores=calcScores(); renderResult(pickPersona(scores),scores); showView("result"); }
+function renderResult(key,scores){
+  const p=PERSONAS[key]; const max=Math.max(1,...Object.values(scores));
+  const bars=Object.keys(DIMS).map(k=>{const w=Math.round(scores[k]/max*100);return `<div class="bar-row"><div class="bl">${DIMS[k].label}</div><div class="bt"><i style="width:${w}%"></i></div><div class="bv">${scores[k]}</div></div>`;}).join("");
+  $("resultCard").innerHTML=`
+    <div class="result-banner" style="background:${p.banner}">
+      <div class="r-avatar">${p.avatar}</div>
+      <div class="r-kicker">你 的 隐 藏 人 生 剧 本</div>
+      <div class="r-name">${p.name}</div>
+      <div class="r-cat">${p.title} · 与你高度契合</div>
+    </div>
+    <div class="r-quote">${p.quote}</div>
+    <div class="r-body">
+      <div class="r-block"><h3>剧本画像</h3><div class="trait-list">${p.traits.map(t=>`<span>${t}</span>`).join("")}</div></div>
+      <div class="r-block"><h3>剧本走向与理由</h3><p>${p.reason}</p></div>
+      <div class="r-block"><h3>适合的生活场景</h3><div class="trait-list">${p.scenes.map(t=>`<span>${t}</span>`).join("")}</div></div>
+      <div class="r-block"><h3>发挥方向参考</h3><div class="trait-list">${p.careers.map(t=>`<span>${t}</span>`).join("")}</div><p class="r-note">* 剧本类型仅为趣味联想，不构成真实职业或人生规划建议。</p></div>
+      <div class="r-block"><h3>隐藏优势</h3><p>${p.hidden}</p></div>
+      <div class="r-block"><h3>趣味彩蛋</h3><div class="egg">${p.egg}</div></div>
+      <div class="r-block"><h3>你的七维画像</h3><div class="bars">${bars}</div></div>
+    </div>`;
+}
+function restart(){ showView("home"); }
+if(QUESTIONS.length!==40) console.warn("题目数量为 "+QUESTIONS.length+"，预期 40");
+</script>
+</body>
+</html>
